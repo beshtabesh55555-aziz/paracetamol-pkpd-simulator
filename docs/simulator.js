@@ -1100,10 +1100,30 @@ if (typeof document !== "undefined") {
       $("#svgLiverVal").textContent = `${rHepTotal.toFixed(1)} mg/h`;
       $("#svgRenalVal").textContent = `${rRen.toFixed(1)} mg/h`;
 
+      $("#flowOral")?.classList.toggle("flow-active", gut > 5);
       $("#flowAbsorb")?.classList.toggle("flow-active", gut > 5);
       $("#flowHepatic")?.classList.toggle("flow-active", cPlasma > 0.2);
       $("#flowCns")?.classList.toggle("flow-active", cPlasma > 0.2);
       $("#flowRenal")?.classList.toggle("flow-active", cPlasma > 0.2);
+
+      // Live Anatomical Organ Coloring
+      const organLiver = $("#organLiver");
+      if (organLiver) {
+        const liverFill = gsh >= 60 ? "#14b8a6" : gsh >= 30 ? "#f59e0b" : "#e11d48";
+        const liverStroke = gsh >= 60 ? "#0f766e" : gsh >= 30 ? "#b45309" : "#9f1239";
+        organLiver.setAttribute("fill", liverFill);
+        organLiver.setAttribute("stroke", liverStroke);
+        organLiver.classList.toggle("danger-pulse", gsh < CRITICAL_GSH_THRESHOLD_PCT);
+      }
+      const organBrain = $("#organBrain");
+      if (organBrain) {
+        organBrain.setAttribute("fill-opacity", (0.25 + 0.70 * Math.min(1, eff / 100)).toFixed(2));
+      }
+      const organGut = $("#organGut");
+      if (organGut) {
+        const gutLoad = Math.min(1, gut / Math.max(250, sim.params.dose_mg));
+        organGut.setAttribute("fill-opacity", (0.25 + 0.70 * gutLoad).toFixed(2));
+      }
 
       // Hepatocyte SVG
       $("#svgGlucRate").textContent = `${rGluc.toFixed(1)} mg/h`;

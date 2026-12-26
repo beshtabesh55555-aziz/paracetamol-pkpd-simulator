@@ -211,56 +211,133 @@
             <!-- Panel A: Whole-Body ADME Parallel Vascular Flow -->
             <article class="svg-card">
                 <h3 data-i18n="svg_adme_title">Organism Scale — Whole-Body ADME &amp; Parallel Organ Distribution</h3>
-                <svg id="admeSvg" viewBox="0 0 620 265" xmlns="http://www.w3.org/2000/svg">
+                <svg id="admeSvg" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
                     <defs>
-                        <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                            <path d="M0,0 L8,4 L0,8 Z" fill="#0284c7"/>
+                        <marker id="arrowBlue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                            <path d="M0,0 L6,3 L0,6 Z" fill="#0284c7"/>
                         </marker>
+                        <marker id="arrowViolet" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                            <path d="M0,0 L6,3 L0,6 Z" fill="#7c3aed"/>
+                        </marker>
+                        <marker id="arrowTeal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                            <path d="M0,0 L6,3 L0,6 Z" fill="#0d9488"/>
+                        </marker>
+                        <marker id="arrowSlate" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                            <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
+                        </marker>
+                        <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
                     </defs>
-                    <!-- Oral Ingestion -->
+
+                    <!-- Anatomical Human Head & Torso Silhouette (centered around x=320) -->
+                    <g id="humanSilhouette">
+                        <!-- Head -->
+                        <ellipse cx="320" cy="48" rx="30" ry="36" fill="url(#bodyGrad)" stroke="#94a3b8" stroke-width="2"/>
+                        <!-- Neck -->
+                        <path d="M306,82 L306,96 L334,96 L334,82" fill="url(#bodyGrad)" stroke="#94a3b8" stroke-width="1.8"/>
+                        <!-- Shoulders, Arms, Torso & Hips -->
+                        <path d="M306,95 C280,98 250,104 238,118 C227,132 222,165 218,225 C217,236 232,238 236,227 C242,190 246,162 252,146 L252,238 C252,262 262,286 274,296 L366,296 C378,286 388,262 388,238 L388,146 C394,162 398,190 404,227 C408,238 423,236 422,225 C418,165 413,132 402,118 C390,104 360,98 334,95 Z"
+                              fill="url(#bodyGrad)" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Subtle ribcage guideline -->
+                        <path d="M276,120 C272,142 276,164 288,176 M364,120 C368,142 364,164 352,176" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    </g>
+
+                    <!-- Esophagus / Oral Ingestion Path -->
+                    <path id="flowOral" class="flow-line flow-active" d="M320,76 L320,118 C320,136 332,146 336,160" stroke="#0284c7" stroke-width="2.2" fill="none" marker-end="url(#arrowBlue)"/>
+
+                    <!-- Parallel Vascular Trunk from Heart/Aorta -->
+                    <path id="flowCns" class="flow-line flow-active" d="M326,118 L322,64" stroke="#7c3aed" stroke-width="2.2" fill="none" marker-end="url(#arrowViolet)"/>
+                    <path id="flowHepatic" class="flow-line flow-active" d="M318,128 C306,136 300,144 298,154" stroke="#0d9488" stroke-width="2.6" fill="none" marker-end="url(#arrowTeal)"/>
+                    <path id="flowRenal" class="flow-line flow-active" d="M320,136 L320,214 M320,214 L298,220 M320,214 L344,220" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowSlate)"/>
+
+                    <!-- Internal Organ 1: Brain / CNS -->
+                    <g id="organBrainWrap">
+                        <path id="organBrain" d="M298,42 C298,24 318,18 320,24 C322,18 342,24 342,42 C342,54 333,59 320,57 C307,59 298,54 298,42 Z"
+                              fill="#8b5cf6" fill-opacity="0.55" stroke="#6d28d9" stroke-width="1.6"/>
+                        <path d="M320,25 L320,56 M308,35 C312,38 313,44 309,48 M332,35 C328,38 327,44 331,48" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.1"/>
+                    </g>
+
+                    <!-- Internal Organ 2: Heart / Central Plasma -->
+                    <g id="organHeartWrap">
+                        <ellipse id="organHeart" cx="326" cy="126" rx="13" ry="15" transform="rotate(-14 326 126)" fill="#f59e0b" fill-opacity="0.88" stroke="#b45309" stroke-width="1.8"/>
+                        <circle cx="326" cy="126" r="4.5" fill="#fef3c7" fill-opacity="0.9"/>
+                    </g>
+
+                    <!-- Internal Organ 3: Liver (Patient's right / viewer's left) -->
+                    <g id="organLiverWrap">
+                        <path id="organLiver" d="M268,154 C269,144 296,142 320,147 C324,149 322,162 308,170 C294,179 272,183 268,174 Z"
+                              fill="#14b8a6" stroke="#0f766e" stroke-width="1.8"/>
+                        <path d="M294,148 L292,168" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.1"/>
+                    </g>
+
+                    <!-- Internal Organ 4: Stomach & GI Tract (viewer's right) -->
+                    <g id="organGutWrap">
+                        <path id="organGut" d="M332,155 C348,153 364,162 362,178 C360,191 344,194 334,188 C326,184 324,170 332,155 Z"
+                              fill="#3b82f6" fill-opacity="0.55" stroke="#1d4ed8" stroke-width="1.6"/>
+                        <!-- Intestine loops -->
+                        <path d="M324,198 C306,198 306,208 324,208 C342,208 342,218 322,218 C306,218 306,228 324,228 C346,228 352,238 340,248 C332,254 316,254 304,248"
+                              fill="none" stroke="#2563eb" stroke-width="4.2" stroke-linecap="round" stroke-opacity="0.45"/>
+                    </g>
+
+                    <!-- Portal Absorption Arrow (GI -> Liver) -->
+                    <path id="flowAbsorb" class="flow-line flow-active" d="M328,176 C318,174 312,170 304,166" stroke="#0284c7" stroke-width="2.2" fill="none" marker-end="url(#arrowBlue)"/>
+
+                    <!-- Internal Organ 5: Kidneys (Bilateral) -->
+                    <g id="organKidneys">
+                        <ellipse cx="290" cy="222" rx="9" ry="14" transform="rotate(14 290 222)" fill="#64748b" fill-opacity="0.72" stroke="#334155" stroke-width="1.5"/>
+                        <ellipse cx="350" cy="222" rx="9" ry="14" transform="rotate(-14 350 222)" fill="#64748b" fill-opacity="0.72" stroke="#334155" stroke-width="1.5"/>
+                        <!-- Ureters -->
+                        <path d="M294,235 L312,272 M346,235 L328,272" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 2"/>
+                    </g>
+
+                    <!-- Leader Lines to Side Callout Cards -->
+                    <line x1="176" y1="48" x2="294" y2="66" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="4 3"/>
+                    <line x1="176" y1="158" x2="268" y2="162" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <line x1="176" y1="252" x2="281" y2="226" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+                    <line x1="464" y1="48" x2="344" y2="42" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="4 3"/>
+                    <line x1="464" y1="142" x2="340" y2="126" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <line x1="464" y1="242" x2="362" y2="180" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+                    <!-- LEFT CALLOUT COLUMN (x=10..176) -->
                     <g id="nodeOral">
-                        <rect x="14" y="103" width="88" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-                        <text x="58" y="127" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_oral">Oral Dose</text>
-                        <text id="svgOralVal" x="58" y="146" text-anchor="middle" font-size="10" fill="#0369a1">1000 mg</text>
-                    </g>
-                    <path id="flowOral" class="flow-line flow-active" d="M102,132 L140,132" stroke="#0284c7" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
-
-                    <!-- GI Tract -->
-                    <g id="nodeGut">
-                        <rect x="144" y="98" width="104" height="68" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
-                        <text x="196" y="123" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_gi_tract">GI Lumen</text>
-                        <text id="svgGutVal" x="196" y="144" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">0.0 mg</text>
-                    </g>
-                    <path id="flowAbsorb" class="flow-line flow-active" d="M248,132 L288,132" stroke="#0284c7" stroke-width="2.8" fill="none" marker-end="url(#arrowBlue)"/>
-
-                    <!-- Systemic Blood Plasma -->
-                    <g id="nodePlasma">
-                        <rect x="292" y="90" width="118" height="84" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
-                        <text x="351" y="118" text-anchor="middle" font-size="11.5" font-weight="700" data-i18n="svg_plasma">Blood Plasma</text>
-                        <text id="svgPlasmaVal" x="351" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">0.0 mg/L</text>
-                        <text id="svgVdVal" x="351" y="158" text-anchor="middle" font-size="9.5" fill="#78350f">Vd = 59.5 L</text>
+                        <rect x="10" y="18" width="166" height="60" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.7"/>
+                        <text x="93" y="42" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_oral">Oral Dose</text>
+                        <text id="svgOralVal" x="93" y="61" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">1000 mg</text>
                     </g>
 
-                    <!-- Three Parallel Organ Branches from Systemic Plasma -->
-                    <path id="flowCns" class="flow-line flow-active" d="M410,112 C438,112 438,48 468,48" stroke="#7c3aed" stroke-width="2.2" fill="none" marker-end="url(#arrowBlue)"/>
-                    <g id="nodeCns">
-                        <rect x="472" y="16" width="134" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
-                        <text x="539" y="39" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_cns">CNS (COX/PGHS)</text>
-                        <text id="svgCnsVal" x="539" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b21b6">0% Analgesia</text>
-                    </g>
-
-                    <path id="flowHepatic" class="flow-line flow-active" d="M410,132 L468,132" stroke="#0d9488" stroke-width="3" fill="none" marker-end="url(#arrowBlue)"/>
                     <g id="nodeLiver">
-                        <rect x="472" y="100" width="134" height="64" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
-                        <text x="539" y="123" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_liver">Liver (~95%)</text>
-                        <text id="svgLiverVal" x="539" y="144" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.0 mg/h</text>
+                        <rect x="10" y="126" width="166" height="64" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+                        <text x="93" y="151" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_liver">Liver (~95%)</text>
+                        <text id="svgLiverVal" x="93" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">0.0 mg/h</text>
                     </g>
 
-                    <path id="flowRenal" class="flow-line flow-active" d="M410,152 C438,152 438,216 468,216" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
                     <g id="nodeRenal">
-                        <rect x="472" y="184" width="134" height="64" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
-                        <text x="539" y="207" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_kidney">Kidneys (~5%)</text>
-                        <text id="svgRenalVal" x="539" y="228" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0.0 mg/h</text>
+                        <rect x="10" y="220" width="166" height="64" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.7"/>
+                        <text x="93" y="245" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_kidney">Kidneys (~5%)</text>
+                        <text id="svgRenalVal" x="93" y="266" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0.0 mg/h</text>
+                    </g>
+
+                    <!-- RIGHT CALLOUT COLUMN (x=464..630) -->
+                    <g id="nodeCns">
+                        <rect x="464" y="18" width="166" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.7"/>
+                        <text x="547" y="42" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_cns">CNS (COX/PGHS)</text>
+                        <text id="svgCnsVal" x="547" y="61" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b21b6">0% Analgesia</text>
+                    </g>
+
+                    <g id="nodePlasma">
+                        <rect x="464" y="106" width="166" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                        <text x="547" y="129" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_plasma">Blood Plasma</text>
+                        <text id="svgPlasmaVal" x="547" y="149" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">0.0 mg/L</text>
+                        <text id="svgVdVal" x="547" y="166" text-anchor="middle" font-size="9.5" fill="#78350f">Vd = 59.5 L</text>
+                    </g>
+
+                    <g id="nodeGut">
+                        <rect x="464" y="210" width="166" height="64" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.7"/>
+                        <text x="547" y="235" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_gi_tract">GI Lumen</text>
+                        <text id="svgGutVal" x="547" y="256" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">0.0 mg</text>
                     </g>
                 </svg>
             </article>

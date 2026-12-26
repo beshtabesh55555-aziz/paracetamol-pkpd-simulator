@@ -448,6 +448,11 @@ svg text {
 #svgGshTankFill {
     transition: height .4s ease, y .4s ease;
 }
+#admeSvg path,
+#admeSvg ellipse,
+#admeSvg circle {
+    transition: fill 0.35s ease, stroke 0.35s ease, fill-opacity 0.35s ease;
+}
 .pathway-bars {
     display: flex;
     flex-direction: column;
