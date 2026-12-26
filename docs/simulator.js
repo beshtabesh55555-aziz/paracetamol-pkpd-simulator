@@ -1307,10 +1307,20 @@ if (typeof document !== "undefined") {
     });
 
     $("#printReportBtn")?.addEventListener("click", () => window.print());
-    window.addEventListener("resize", () => {
-      drawPKCanvas();
-      drawPDCanvas();
-    });
+    let resizeRaf = null;
+    const scheduleCanvasRedraw = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        drawPKCanvas();
+        drawPDCanvas();
+        resizeRaf = null;
+      });
+    };
+    window.addEventListener("resize", scheduleCanvasRedraw);
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(scheduleCanvasRedraw);
+      $$(".canvas-wrap").forEach((el) => ro.observe(el));
+    }
 
     // Boot
     selectPreset("therapeutic_standard");
