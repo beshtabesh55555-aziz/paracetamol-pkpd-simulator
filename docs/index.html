@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Paracetamol Multi-Scale PK/PD &amp; Hepatocyte GSH-NAPQI Simulator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpolygon points='21,3 37,12 37,30 21,39 5,30 5,12' stroke='%2338bdf8' stroke-width='2.5' fill='%230f172a'/%3E%3Ccircle cx='21' cy='21' r='7' stroke='%2334d399' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="header-bar">
+    <div class="brand-group">
+        <div class="logo-mark" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 42 42">
+                <polygon points="21,3 37,12 37,30 21,39 5,30 5,12" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.12)"/>
+                <circle cx="21" cy="21" r="7" stroke="#34d399" stroke-width="2" fill="none"/>
+            </svg>
+        </div>
+        <div class="header-titles">
+            <h1 data-i18n="app_title">Paracetamol Multi-Scale PK/PD &amp; Hepatocyte GSH-NAPQI Simulator</h1>
+            <p class="subtitle" data-i18n="app_subtitle">
+                Mechanistic Whole-Body ADME, CNS COX Inhibition &amp; Hepatic Toxicity Interactive Platform
+            </p>
+            <div class="author-badge" data-i18n="author_line">
+                Ma'ripov Aziz Maxsud o'g'li • Tashkent Pharmaceutical Institute (BPharm Candidate, FI-509A)
+            </div>
+        </div>
+    </div>
+    <nav class="toolbar">
+        <button id="langToggleBtn" type="button" title="Switch Language (English / O'zbek)">🌐 EN | O'Z</button>
+        <button id="exportJsonBtn" type="button" data-i18n="btn_export_json">Export JSON</button>
+        <button id="printReportBtn" type="button" data-i18n="btn_print_report">Print / PDF Report</button>
+    </nav>
+</header>
+
+<section id="presetBar" class="preset-bar">
+    <span class="preset-title" data-i18n="lbl_presets">Clinical Scenarios:</span>
+    <button type="button" class="preset-btn active" data-preset="therapeutic_standard">Standard Therapeutic (1 g q6h)</button>
+    <button type="button" class="preset-btn" data-preset="acute_overdose">Acute Overdose (15 g)</button>
+    <button type="button" class="preset-btn" data-preset="high_risk_hepatocyte">High-Risk Hepatocyte</button>
+    <button type="button" class="preset-btn" data-preset="timely_nac_rescue">Timely NAC Rescue (4.5 h)</button>
+    <button type="button" class="preset-btn" data-preset="delayed_nac_rescue">Delayed NAC Rescue (16 h)</button>
+    <div id="presetDescription" class="preset-description"></div>
+</section>
+
+<main class="dashboard-grid">
+    <!-- LEFT SIDEBAR -->
+    <aside class="control-panel">
+        <!-- Group 1: Dosing Regimen -->
+        <section class="control-group">
+            <h2 data-i18n="lbl_dosing_regimen">1. Oral Dosing Regimen</h2>
+
+            <div class="slider-row">
+                <label for="doseMgInput" data-i18n="lbl_dose_mg">Single Dose (mg)</label>
+                <output id="doseMgVal">1000 mg</output>
+            </div>
+            <input type="range" id="doseMgInput" min="250" max="20000" step="250" value="1000">
+
+            <div class="slider-row">
+                <label for="nDosesInput" data-i18n="lbl_n_doses">Number of Doses</label>
+                <output id="nDosesVal">4</output>
+            </div>
+            <input type="range" id="nDosesInput" min="1" max="6" step="1" value="4">
+
+            <div class="slider-row">
+                <label for="doseIntervalInput" data-i18n="lbl_dose_interval">Dosing Interval (h)</label>
+                <output id="doseIntervalVal">6 h</output>
+            </div>
+            <input type="range" id="doseIntervalInput" min="4" max="12" step="1" value="6">
+
+            <div class="slider-row">
+                <label for="weightKgInput" data-i18n="lbl_weight_kg">Body Weight (kg)</label>
+                <output id="weightKgVal">70 kg</output>
+            </div>
+            <input type="range" id="weightKgInput" min="40" max="120" step="1" value="70">
+        </section>
+
+        <!-- Group 2: PK & Cellular Vulnerability -->
+        <section class="control-group">
+            <h2 data-i18n="lbl_pk_cellular">2. PK &amp; Hepatocyte Reserve</h2>
+
+            <div class="slider-row">
+                <label for="kaInput" data-i18n="lbl_ka">Absorption Rate k_a (h⁻¹)</label>
+                <output id="kaVal">2.2 h⁻¹</output>
+            </div>
+            <input type="range" id="kaInput" min="0.5" max="4.0" step="0.1" value="2.2">
+
+            <div class="slider-row">
+                <label for="halfLifeInput" data-i18n="lbl_half_life">Baseline PK Half-Life t₁/₂ (h)</label>
+                <output id="halfLifeVal">2.0 h</output>
+            </div>
+            <input type="range" id="halfLifeInput" min="1.0" max="5.0" step="0.1" value="2.0">
+
+            <div class="slider-row">
+                <label for="cyp2e1Input" data-i18n="lbl_cyp2e1">CYP2E1 Induction Factor (×)</label>
+                <output id="cyp2e1Val">1.0×</output>
+            </div>
+            <input type="range" id="cyp2e1Input" min="0.5" max="3.0" step="0.1" value="1.0">
+
+            <div class="slider-row">
+                <label for="gshBaseInput" data-i18n="lbl_gsh_base">Baseline Hepatic GSH (%)</label>
+                <output id="gshBaseVal">100%</output>
+            </div>
+            <input type="range" id="gshBaseInput" min="30" max="100" step="5" value="100">
+        </section>
+
+        <!-- Group 3: NAC Antidote Rescue -->
+        <section class="control-group nac-box">
+            <h2 data-i18n="lbl_nac_rescue">3. N-Acetylcysteine (NAC) Antidote</h2>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="nacEnabledInput">
+                <span data-i18n="lbl_enable_nac">Administer IV NAC Antidote</span>
+            </label>
+
+            <div class="slider-row">
+                <label for="nacStartInput" data-i18n="lbl_nac_start">NAC Initiation Time (h post-dose)</label>
+                <output id="nacStartVal">4.5 h</output>
+            </div>
+            <input type="range" id="nacStartInput" min="1.0" max="20.0" step="0.5" value="4.5">
+        </section>
+
+        <!-- Group 4: Validation & Reset -->
+        <section class="control-group">
+            <label class="checkbox-row">
+                <input type="checkbox" id="showLinearOverlayInput" checked>
+                <span data-i18n="lbl_linear_overlay">Compare Linear 1-Comp Bateman Curve</span>
+            </label>
+            <button id="resetParamsBtn" type="button" class="reset-btn" data-i18n="btn_reset">Reset to Standard Therapeutic</button>
+        </section>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <section class="viz-workspace">
+        <!-- Clinical Risk Banner -->
+        <div id="riskBanner" class="risk-banner risk-safe">
+            <span id="riskBadge" class="risk-badge">SAFE</span>
+            <span id="riskSummaryText" class="risk-summary"></span>
+        </div>
+
+        <!-- 6 KPI Summary Cards -->
+        <div class="kpi-strip">
+            <div id="kpiCmax" class="kpi-card">
+                <div class="kpi-title">C<sub>max</sub> / T<sub>max</sub></div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">mg/L</div>
+            </div>
+            <div id="kpiHalfLife" class="kpi-card">
+                <div class="kpi-title" data-i18n="kpi_halflife">Apparent t₁/₂</div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">h</div>
+            </div>
+            <div id="kpiAuc" class="kpi-card">
+                <div class="kpi-title">AUC<sub>0–24h</sub></div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">mg·h/L</div>
+            </div>
+            <div id="kpiEffect" class="kpi-card">
+                <div class="kpi-title" data-i18n="kpi_effect">Peak Analgesia</div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">CNS COX/PGHS %</div>
+            </div>
+            <div id="kpiMinGsh" class="kpi-card">
+                <div class="kpi-title" data-i18n="kpi_min_gsh">Min Hepatic GSH</div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">&lt;30% critical</div>
+            </div>
+            <div id="kpiAdducts" class="kpi-card">
+                <div class="kpi-title" data-i18n="kpi_adducts">NAPQI Adducts</div>
+                <div class="kpi-value">–</div>
+                <div class="kpi-sub">µmol covalent</div>
+            </div>
+        </div>
+
+        <!-- Interactive Time Scrubber -->
+        <div class="time-scrubber">
+            <button id="rewindBtn" type="button" title="Restart (t = 0 h)">⏮</button>
+            <button id="playPauseBtn" type="button" title="Play / Pause Dynamic Simulation">▶</button>
+            <input type="range" id="timeScrubber" min="0" max="24" step="0.06" value="4.0">
+            <span id="currentTimeLabel">t = 4.00 h</span>
+
+            <div class="snapshot-pills">
+                <span id="snapGut" class="pill pill-gut">GI: –</span>
+                <span id="snapPlasma" class="pill pill-plasma">Plasma: –</span>
+                <span id="snapEffect" class="pill pill-cns">Analgesia: –</span>
+                <span id="snapGsh" class="pill pill-gsh">GSH: –</span>
+            </div>
+        </div>
+
+        <!-- Dual High-DPI Canvas Charts -->
+        <section class="charts-section">
+            <article class="chart-card">
+                <h3 data-i18n="chart_pk_title">Organism Scale — Plasma PK C(t), Effect-Site Ce(t) &amp; Rumack-Matthew Nomogram</h3>
+                <div class="canvas-wrap">
+                    <canvas id="pkCanvas" width="680" height="330"></canvas>
+                    <div id="pkTooltip" class="chart-tooltip hidden"></div>
+                </div>
+            </article>
+            <article class="chart-card">
+                <h3 data-i18n="chart_pd_title">Cellular Scale — CNS Analgesia (%), Hepatic GSH (%) &amp; Hepatotoxicity Index</h3>
+                <div class="canvas-wrap">
+                    <canvas id="pdGshCanvas" width="680" height="330"></canvas>
+                    <div id="pdTooltip" class="chart-tooltip hidden"></div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Multi-Scale Interactive Anatomical & Cellular Mechanism Diagrams -->
+        <section class="svg-section">
+            <!-- Panel A: Whole-Body ADME Parallel Vascular Flow -->
+            <article class="svg-card">
+                <h3 data-i18n="svg_adme_title">Organism Scale — Whole-Body ADME &amp; Parallel Organ Distribution</h3>
+                <svg id="admeSvg" viewBox="0 0 620 265" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                            <path d="M0,0 L8,4 L0,8 Z" fill="#0284c7"/>
+                        </marker>
+                    </defs>
+                    <!-- Oral Ingestion -->
+                    <g id="nodeOral">
+                        <rect x="14" y="103" width="88" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                        <text x="58" y="127" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_oral">Oral Dose</text>
+                        <text id="svgOralVal" x="58" y="146" text-anchor="middle" font-size="10" fill="#0369a1">1000 mg</text>
+                    </g>
+                    <path id="flowOral" class="flow-line flow-active" d="M102,132 L140,132" stroke="#0284c7" stroke-width="2.5" fill="none" marker-end="url(#arrowBlue)"/>
+
+                    <!-- GI Tract -->
+                    <g id="nodeGut">
+                        <rect x="144" y="98" width="104" height="68" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+                        <text x="196" y="123" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_gi_tract">GI Lumen</text>
+                        <text id="svgGutVal" x="196" y="144" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">0.0 mg</text>
+                    </g>
+                    <path id="flowAbsorb" class="flow-line flow-active" d="M248,132 L288,132" stroke="#0284c7" stroke-width="2.8" fill="none" marker-end="url(#arrowBlue)"/>
+
+                    <!-- Systemic Blood Plasma -->
+                    <g id="nodePlasma">
+                        <rect x="292" y="90" width="118" height="84" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                        <text x="351" y="118" text-anchor="middle" font-size="11.5" font-weight="700" data-i18n="svg_plasma">Blood Plasma</text>
+                        <text id="svgPlasmaVal" x="351" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">0.0 mg/L</text>
+                        <text id="svgVdVal" x="351" y="158" text-anchor="middle" font-size="9.5" fill="#78350f">Vd = 59.5 L</text>
+                    </g>
+
+                    <!-- Three Parallel Organ Branches from Systemic Plasma -->
+                    <path id="flowCns" class="flow-line flow-active" d="M410,112 C438,112 438,48 468,48" stroke="#7c3aed" stroke-width="2.2" fill="none" marker-end="url(#arrowBlue)"/>
+                    <g id="nodeCns">
+                        <rect x="472" y="16" width="134" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+                        <text x="539" y="39" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_cns">CNS (COX/PGHS)</text>
+                        <text id="svgCnsVal" x="539" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b21b6">0% Analgesia</text>
+                    </g>
+
+                    <path id="flowHepatic" class="flow-line flow-active" d="M410,132 L468,132" stroke="#0d9488" stroke-width="3" fill="none" marker-end="url(#arrowBlue)"/>
+                    <g id="nodeLiver">
+                        <rect x="472" y="100" width="134" height="64" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                        <text x="539" y="123" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_liver">Liver (~95%)</text>
+                        <text id="svgLiverVal" x="539" y="144" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">0.0 mg/h</text>
+                    </g>
+
+                    <path id="flowRenal" class="flow-line flow-active" d="M410,152 C438,152 438,216 468,216" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+                    <g id="nodeRenal">
+                        <rect x="472" y="184" width="134" height="64" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+                        <text x="539" y="207" text-anchor="middle" font-size="11" font-weight="700" data-i18n="svg_kidney">Kidneys (~5%)</text>
+                        <text id="svgRenalVal" x="539" y="228" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">0.0 mg/h</text>
+                    </g>
+                </svg>
+            </article>
+
+            <!-- Panel B: Intracellular Hepatocyte Conjugation Saturation & GSH-NAPQI-NAC Pathway -->
+            <article class="svg-card">
+                <h3 data-i18n="svg_hepatocyte_title">Cellular Scale — Hepatocyte Metabolic Saturation, GSH Shield &amp; NAC Rescue</h3>
+                <svg id="hepatocyteSvg" viewBox="0 0 660 245" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Hepatocyte Membrane -->
+                    <rect x="8" y="8" width="644" height="229" rx="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6 4"/>
+
+                    <!-- APAP Intracellular Entry -->
+                    <g id="nodeApap">
+                        <circle cx="58" cy="118" r="30" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                        <text x="58" y="115" text-anchor="middle" font-size="11" font-weight="700">APAP</text>
+                        <text x="58" y="129" text-anchor="middle" font-size="8.5" fill="#854d0e">151.16 g/mol</text>
+                    </g>
+
+                    <!-- Branch 1: Safe Glucuronidation -->
+                    <path d="M88,104 C118,80 128,44 156,44" stroke="#0284c7" stroke-width="2.4" fill="none"/>
+                    <g id="nodeGluc">
+                        <rect x="158" y="18" width="166" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+                        <text x="241" y="38" text-anchor="middle" font-size="10.2" font-weight="700" data-i18n="svg_hep_gluc">UGT Glucuronidation (~55%)</text>
+                        <text id="svgGlucRate" x="241" y="56" text-anchor="middle" font-size="9.5" fill="#0369a1">0.0 mg/h → Safe Bile/Urine</text>
+                    </g>
+
+                    <!-- Branch 2: Saturable Sulfation -->
+                    <path d="M88,118 L156,118" stroke="#6366f1" stroke-width="2.2" fill="none"/>
+                    <g id="nodeSulf">
+                        <rect x="158" y="88" width="166" height="58" rx="8" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+                        <text x="241" y="107" text-anchor="middle" font-size="10.2" font-weight="700" data-i18n="svg_hep_sulf">SULT Sulfation (~30%, Km=38)</text>
+                        <text id="svgSulfRate" x="241" y="123" text-anchor="middle" font-size="9.5" fill="#4338ca">0.0 mg/h → Safe Urine</text>
+                        <text id="svgSatBadge" x="241" y="138" text-anchor="middle" font-size="8.8" font-weight="700" fill="#dc2626"></text>
+                    </g>
+
+                    <!-- Branch 3: Toxic CYP2E1 -> NAPQI -->
+                    <path d="M88,132 C118,158 128,192 156,192" stroke="#e11d48" stroke-width="2.4" fill="none"/>
+                    <g id="nodeCyp">
+                        <rect x="158" y="164" width="166" height="54" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.8"/>
+                        <text x="241" y="185" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9f1239" data-i18n="svg_hep_cyp">CYP2E1 → Reactive NAPQI</text>
+                        <text id="svgNapqiVal" x="241" y="204" text-anchor="middle" font-size="10" font-weight="600" fill="#be123c">0.0 µmol</text>
+                    </g>
+
+                    <!-- NAPQI into GSH Tank -->
+                    <path d="M324,191 C352,191 356,145 382,145" stroke="#e11d48" stroke-width="2.2" fill="none"/>
+
+                    <!-- Hepatic GSH Reserve Tank (x=384, y=38, w=82, h=144; fill max h=140 at y=40..180) -->
+                    <g id="svgGshGroup">
+                        <text x="425" y="30" text-anchor="middle" font-size="10" font-weight="700" data-i18n="svg_hep_gsh_pool">Hepatic GSH Pool</text>
+                        <rect x="384" y="38" width="82" height="144" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+                        <rect id="svgGshTankFill" x="386" y="40" width="78" height="140" rx="6" fill="#10b981"/>
+                        <!-- 30% critical threshold: 180 - 0.30*140 = 138 -->
+                        <line x1="380" y1="138" x2="470" y2="138" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+                        <text x="425" y="133" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991b1b" data-i18n="svg_hep_crit">30% Critical</text>
+                        <text id="svgGshPctText" x="425" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">100%</text>
+                    </g>
+
+                    <!-- NAC Antidote Rescue Node -->
+                    <g id="svgNacNode" opacity="0.38">
+                        <rect x="366" y="194" width="118" height="32" rx="16" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+                        <text id="svgNacText" x="425" y="214" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">NAC Antidote: OFF</text>
+                    </g>
+
+                    <!-- Safe Mercapturate Detox vs Toxic Covalent Adducts -->
+                    <path d="M466,82 L506,62" stroke="#10b981" stroke-width="2.2" fill="none"/>
+                    <rect x="508" y="34" width="130" height="52" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+                    <text x="573" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#166534" data-i18n="svg_hep_detox">GST Detoxification</text>
+                    <text x="573" y="72" text-anchor="middle" font-size="9" fill="#15803d" data-i18n="svg_hep_mercapt">Safe Mercapturate</text>
+
+                    <path id="flowAdduct" d="M466,152 L506,174" stroke="#e11d48" stroke-width="2.4" fill="none"/>
+                    <g id="nodeMito">
+                        <rect x="508" y="142" width="130" height="72" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+                        <text x="573" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#9f1239" data-i18n="svg_hep_mito">Mitochondrial Adducts</text>
+                        <text id="svgAdductVal" x="573" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">0 µmol</text>
+                        <text id="svgToxVal" x="573" y="201" text-anchor="middle" font-size="9" fill="#881337">Injury Index: 0.0%</text>
+                    </g>
+                </svg>
+
+                <!-- 24h Cumulative Metabolic Pathway Split Progress Bars -->
+                <div class="pathway-bars">
+                    <div class="bar-row">
+                        <span class="bar-label" data-i18n="pw_gluc">UGT Glucuronidation</span>
+                        <div class="bar-track"><div id="barGluc" class="bar-fill fill-gluc" style="width:55%"></div></div>
+                        <output id="barGlucVal">55.0%</output>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label" data-i18n="pw_sulf">SULT Sulfation</span>
+                        <div class="bar-track"><div id="barSulf" class="bar-fill fill-sulf" style="width:30%"></div></div>
+                        <output id="barSulfVal">30.0%</output>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label" data-i18n="pw_cyp">CYP2E1 → NAPQI</span>
+                        <div class="bar-track"><div id="barCyp" class="bar-fill fill-cyp" style="width:10%"></div></div>
+                        <output id="barCypVal">10.0%</output>
+                    </div>
+                    <div class="bar-row">
+                        <span class="bar-label" data-i18n="pw_renal">Unchanged Renal</span>
+                        <div class="bar-track"><div id="barRenal" class="bar-fill fill-renal" style="width:5%"></div></div>
+                        <output id="barRenalVal">5.0%</output>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- 3-Stage Vision & Multi-Scale Architecture Roadmap -->
+        <section class="roadmap-section">
+            <h3 data-i18n="roadmap_title">Multi-Scale Research &amp; Translational Architecture Roadmap</h3>
+            <div class="roadmap-cards">
+                <article class="roadmap-card">
+                    <span class="stage-tag" data-i18n="stage1_tag">Stage 1 • Current MVP</span>
+                    <h4 data-i18n="stage1_title">Mechanistic Multi-Scale PK/PD-GSH Core</h4>
+                    <p data-i18n="stage1_desc">Coupled RK4 whole-body ADME, saturable hepatic conjugation, CNS COX/PGHS Hill PD, GSH depletion (&lt;30% threshold), and NAC rescue validated against clinical nomograms.</p>
+                </article>
+                <article class="roadmap-card">
+                    <span class="stage-tag" data-i18n="stage2_tag">Stage 2 • 3–12 Months</span>
+                    <h4 data-i18n="stage2_title">Interactive University Pharmacology Lab</h4>
+                    <p data-i18n="stage2_desc">Multi-drug curriculum platform (NSAIDs, antibiotics, cardiovascular agents) in EN/UZ with virtual patient comorbidities, student quizzes, and instructor analytics.</p>
+                </article>
+                <article class="roadmap-card">
+                    <span class="stage-tag" data-i18n="stage3_tag">Stage 3 • MSc → PhD Digital Twin</span>
+                    <h4 data-i18n="stage3_title">CellGemma AI + Biosensor Clinical Twin</h4>
+                    <p data-i18n="stage3_desc">Integration of cellular foundation AI models (Google DeepMind CellGemma-E4B) and real-time diagnostic biosensors to predict patient-specific toxicity and reduce clinical trial attrition.</p>
+                </article>
+            </div>
+        </section>
+    </section>
+</main>
+
+<footer class="references">
+    <h4 data-i18n="references_title">Primary Literature &amp; Pharmacometric Validation Sources</h4>
+    <ul>
+        <li>Prescott LF (1980). Kinetics and metabolism of paracetamol and phenacetin. <em>Br J Clin Pharmacol</em>, 10(Suppl 2), 291S–298S.</li>
+        <li>Forrest JAH, Clements JA, Prescott LF (1982). Clinical pharmacokinetics of paracetamol. <em>Clin Pharmacokinet</em>, 7(2), 93–107.</li>
+        <li>Rumack BH, Matthew H (1975). Acetaminophen poisoning and toxicity. <em>Pediatrics</em>, 55(6), 871–876.</li>
+        <li>Mitchell JR, Jollow DJ, Potter WZ, Gillette JR, Brodie BB (1973). Acetaminophen-induced hepatic necrosis. IV. Protective role of glutathione. <em>J Pharmacol Exp Ther</em>, 187(1), 211–217.</li>
+        <li>Remien CH, Adler FR, Waddoups L, Box TD, Sussman NL (2012). Mathematical modeling of liver injury and dysfunction after acetaminophen overdose. <em>Hepatology</em>, 56(2), 727–734.</li>
+        <li>Anderson BJ, Woollard GA, Holford NHG (2008). Acetaminophen analgesia: CNS COX/PGHS effect-site pharmacodynamics. <em>Paediatr Anaesth</em>, 18(10), 915–921.</li>
+    </ul>
+</footer>
+
+<script src="./simulator.js"></script>
+</body>
+</html>
